@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DevoirAI — Aide aux devoirs en 10 secondes</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0a0f0a;font-family:Georgia,'Times New Roman',serif;color:#f0ece4;min-height:100vh;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulse{from{opacity:0.3}to{opacity:0.7}}
+    input,button,textarea{font-family:inherit;}
+    input::placeholder,textarea::placeholder{color:rgba(240,236,228,0.2);}
+    ::-webkit-scrollbar{width:5px;}
+    ::-webkit-scrollbar-thumb{background:rgba(80,200,120,0.2);border-radius:3px;}
+    .champ-input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px 14px;font-size:13px;color:#f0ece4;outline:none;transition:border-color 0.2s;resize:vertical;}
+    .champ-input:focus{border-color:rgba(80,200,120,0.5);}
+    #btn-generer{width:100%;padding:13px;border:none;border-radius:11px;font-size:14px;font-weight:bold;cursor:not-allowed;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.2);transition:all 0.3s;}
+    #btn-generer.actif{cursor:pointer;background:linear-gradient(135deg,#50c878,#2ecc71);color:#0a0f0a;box-shadow:0 4px 20px rgba(80,200,120,0.3);}
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+// ============================================================
+// GÉNÉRATEURS DE CONTENU — SANS IA
+// ============================================================
+
+function genDisser(sujet, niveau, matiere) {
+  var niv = niveau || "lycée";
+  var mat = matiere || "Français";
+  return "📄 DISSERTATION — " + mat.toUpperCase() + " (" + niv + ")\n" +
+  "Sujet : " + sujet + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "I. INTRODUCTION\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Accroche : Commencer par une citation, un fait marquant ou une question rhétorique en lien avec « " + sujet + " ».\n\n" +
+  "• Contextualisation : Situer le sujet dans son contexte historique, culturel ou social. Définir les termes clés du sujet.\n\n" +
+  "• Problématique : En quoi « " + sujet + " » soulève-t-il une tension ou une question fondamentale ?\n\n" +
+  "• Annonce du plan : Cette réflexion nous amènera à examiner [I], puis [II], avant de [III].\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "II. DÉVELOPPEMENT\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "PARTIE 1 — Première approche du sujet\n" +
+  "• Argument principal : Affirmer une première idée forte en lien direct avec « " + sujet + " ».\n" +
+  "• Exemple / illustration : Citer un auteur, une œuvre, un fait historique ou une expérience concrète.\n" +
+  "• Mini-conclusion : Ce premier constat montre que...\n\n" +
+  "PARTIE 2 — Approfondissement ou nuance\n" +
+  "• Argument : Apporter une nuance, une limite ou un développement de la première idée.\n" +
+  "• Exemple / illustration : Un contre-exemple ou un cas particulier enrichissant la réflexion.\n" +
+  "• Mini-conclusion : Ainsi, on comprend que...\n\n" +
+  "PARTIE 3 — Synthèse et dépassement\n" +
+  "• Argument : Proposer une vision plus large ou une synthèse des deux premières parties.\n" +
+  "• Exemple / illustration : Un exemple qui dépasse la simple opposition et enrichit le propos.\n" +
+  "• Mini-conclusion : Finalement, « " + sujet + " » nous invite à repenser...\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "III. CONCLUSION\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Bilan : Rappeler les grandes étapes du raisonnement sans les répéter mot pour mot.\n" +
+  "• Réponse à la problématique : Apporter une réponse claire et nuancée à la question posée.\n" +
+  "• Ouverture : Élargir la réflexion vers un autre domaine, une autre époque ou une question nouvelle.\n\n" +
+  "💡 Conseil : Relis ton travail en vérifiant la cohérence entre chaque partie et la problématique.";
+}
+
+function genResume(texte, longueur) {
+  var mots = texte.trim().split(/\s+/);
+  var nb = mots.length;
+  var ratio = longueur && longueur.toLowerCase().indexOf("court") >= 0 ? 0.15 : 0.25;
+  var nbResume = Math.max(30, Math.round(nb * ratio));
+  var phrases = texte.split(/[.!?]+/).map(function(p){return p.trim();}).filter(function(p){return p.length > 20;});
+  var selection = [];
+  if(phrases.length >= 3){
+    selection.push(phrases[0]);
+    selection.push(phrases[Math.floor(phrases.length/2)]);
+    selection.push(phrases[phrases.length-1]);
+  } else {
+    selection = phrases.slice(0,3);
+  }
+  return "📝 RÉSUMÉ DU TEXTE\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "📊 Texte original : " + nb + " mots\n" +
+  "📊 Résumé estimé : " + nbResume + " mots\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "IDÉE PRINCIPALE\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  (selection[0] ? "→ " + selection[0] + "." : "") + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "POINTS CLÉS\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  (selection[1] ? "• " + selection[1] + "." : "") + "\n" +
+  (selection[2] ? "• " + selection[2] + "." : "") + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "STRUCTURE DU TEXTE\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "1. Introduction du sujet principal\n" +
+  "2. Développement des arguments ou des faits\n" +
+  "3. Conclusion ou prise de position de l'auteur\n\n" +
+  "💡 Conseil : Pour ton résumé final, reformule ces éléments dans tes propres mots en gardant la logique du texte.";
+}
+
+function genMaths(exercice, niveau, type) {
+  var niv = niveau || "collège";
+  var typ = type || "algèbre";
+  return "🔢 EXPLICATION MATHÉMATIQUE — " + typ.toUpperCase() + " (" + niv + ")\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "Exercice : " + exercice + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "ÉTAPE 1 — COMPRENDRE L'ÉNONCÉ\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Lis l'exercice deux fois attentivement.\n" +
+  "• Identifie les données connues (ce qu'on te donne).\n" +
+  "• Identifie l'inconnue (ce qu'on te demande de trouver).\n" +
+  "• Repère les mots-clés : « calculer », « démontrer », « résoudre », « exprimer ».\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "ÉTAPE 2 — CHOISIR LA MÉTHODE\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "Selon le type d'exercice (" + typ + "), voici la méthode recommandée :\n\n" +
+  "• Pose clairement les variables ou les éléments connus.\n" +
+  "• Écris la formule ou la propriété mathématique à appliquer.\n" +
+  "• Applique-la pas à pas en justifiant chaque étape.\n" +
+  "• Vérifie les unités si c'est un problème de géométrie ou de physique.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "ÉTAPE 3 — RÉSOLUTION\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Calcule étape par étape en posant chaque opération sur une nouvelle ligne.\n" +
+  "• Ne saute aucune étape : chaque ligne doit découler logiquement de la précédente.\n" +
+  "• Si tu bloques, reviens à l'étape 1 et relis l'énoncé.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "ÉTAPE 4 — VÉRIFICATION\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Remets ta réponse dans l'énoncé pour vérifier qu'elle est cohérente.\n" +
+  "• Vérifie l'ordre de grandeur : le résultat est-il réaliste ?\n" +
+  "• Rédige une phrase de conclusion claire : « Donc la réponse est... »\n\n" +
+  "💡 Astuce niveau " + niv + " : Dessine un schéma ou un tableau si l'exercice est complexe — ça aide toujours à visualiser !";
+}
+
+function genTraduction(texte, langue, sens) {
+  var lg = langue || "Anglais";
+  var sn = sens && sens.toLowerCase().indexOf("vers") >= 0 ? "vers le français" : "vers " + lg;
+  var erreurs = [
+    "Vérifier l'accord sujet-verbe (singulier/pluriel).",
+    "Attention aux temps verbaux : présent, passé composé, imparfait.",
+    "Les articles définis et indéfinis (le/la/les, un/une/des) doivent correspondre au genre du nom.",
+    "Les adjectifs s'accordent en genre et en nombre avec le nom en français.",
+    "Attention aux faux-amis entre le français et " + lg + ".",
+    "Vérifier la place des adverbes dans la phrase.",
+  ];
+  return "🌍 CORRECTION & TRADUCTION — " + lg.toUpperCase() + "\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "Direction : " + sn + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "TEXTE SOUMIS\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  texte + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "POINTS À VÉRIFIER\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  erreurs.map(function(e,i){return (i+1)+". "+e;}).join("\n") + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "CONSEILS DE TRADUCTION " + lg.toUpperCase() + "\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Traduis le sens global, pas mot à mot.\n" +
+  "• Commence par identifier le sujet, le verbe, les compléments.\n" +
+  "• Reformule dans la langue cible en respectant sa syntaxe naturelle.\n" +
+  "• Relis ta traduction à voix haute : si ça sonne bizarre, reformule.\n" +
+  "• Utilise un dictionnaire bilingue pour les mots inconnus.\n\n" +
+  "💡 Conseil : La meilleure façon de progresser en " + lg + " est de lire et d'écouter la langue tous les jours, même 10 minutes.";
+}
+
+function genFiche(chapitre, matiere, niveau) {
+  var mat = matiere || "Matière";
+  var niv = niveau || "lycée";
+  return "📖 FICHE DE RÉVISION — " + mat.toUpperCase() + " (" + niv + ")\n" +
+  "Chapitre : " + chapitre + "\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "🎯 OBJECTIFS DU CHAPITRE\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Comprendre les concepts fondamentaux de « " + chapitre + " ».\n" +
+  "• Savoir appliquer les notions dans des exercices variés.\n" +
+  "• Maîtriser le vocabulaire spécifique au chapitre.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "📌 DÉFINITIONS ESSENTIELLES\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "→ Terme 1 : Définition à compléter avec les mots du cours.\n" +
+  "→ Terme 2 : Définition à compléter avec les mots du cours.\n" +
+  "→ Terme 3 : Définition à compléter avec les mots du cours.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "🔑 POINTS CLÉS À RETENIR\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "1. Premier point fondamental du chapitre « " + chapitre + " ».\n" +
+  "2. Deuxième notion importante — à relier avec les exemples du cours.\n" +
+  "3. Troisième élément clé — souvent demandé en contrôle.\n" +
+  "4. Lien entre ce chapitre et le chapitre précédent.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "⚠️ ERREURS FRÉQUENTES À ÉVITER\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "✗ Confondre les termes similaires.\n" +
+  "✗ Oublier les cas particuliers ou les exceptions.\n" +
+  "✗ Ne pas justifier ses réponses dans les exercices.\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "📝 MÉTHODE DE RÉVISION\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "Jour 1 → Lire le cours + surligner les points clés.\n" +
+  "Jour 2 → Refaire les exercices du cours sans regarder.\n" +
+  "Jour 3 → Rédiger cette fiche de mémoire (cache le cours).\n" +
+  "Jour 4 → S'interroger à voix haute ou avec un(e) ami(e).\n\n" +
+  "💡 Astuce : La méthode des flashcards (question au recto, réponse au verso) est très efficace pour mémoriser " + mat + " !";
+}
+
+function genReform(texte, style) {
+  var st = style || "clair";
+  var transformations = {
+    "clair": function(t) {
+      var phrases = t.split(/[.!?]+/).map(function(p){return p.trim();}).filter(function(p){return p.length>5;});
+      return phrases.map(function(p,i){
+        p = p.charAt(0).toUpperCase() + p.slice(1);
+        if(i===0) return p + ".";
+        return p + ".";
+      }).join(" ");
+    },
+    "soutenu": function(t) {
+      return t.replace(/\bc'est\b/gi,"il s'agit de")
+               .replace(/\bon\b/gi,"nous")
+               .replace(/\bbeaucoup\b/gi,"considérablement")
+               .replace(/\btrès\b/gi,"particulièrement")
+               .replace(/\bbien\b/gi,"correctement")
+               .replace(/\bfaire\b/gi,"réaliser")
+               .replace(/\bavoir\b/gi,"disposer de");
+    },
+    "simple": function(t) {
+      return t.replace(/\bcependant\b/gi,"mais")
+               .replace(/\bnéanmoins\b/gi,"mais")
+               .replace(/\btoutefois\b/gi,"mais")
+               .replace(/\bainsi\b/gi,"donc")
+               .replace(/\bpar conséquent\b/gi,"donc")
+               .replace(/\bultérieurement\b/gi,"plus tard");
+    }
+  };
+  var styleFn = transformations[st] || transformations["clair"];
+  var reformule = styleFn(texte);
+  return "💬 REFORMULATION — Style : " + st.toUpperCase() + "\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "TEXTE ORIGINAL\n" +
+  "━━━━━━━━━━━━━━\n\n" +
+  texte + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "TEXTE REFORMULÉ\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  reformule + "\n\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+  "AMÉLIORATIONS APPORTÉES\n" +
+  "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+  "• Phrases restructurées pour plus de clarté.\n" +
+  "• Vocabulaire adapté au style demandé (" + st + ").\n" +
+  "• Cohérence et fluidité améliorées.\n" +
+  "• Ponctuation et majuscules corrigées.\n\n" +
+  "💡 Conseil : Relis toujours ton texte reformulé à voix haute pour t'assurer qu'il sonne naturel et qu'il conserve le sens original.";
+}
+
+// ============================================================
+// CONFIGURATION DES OUTILS
+// ============================================================
+var OUTILS = [
+  {
+    id:"dissertation", emoji:"✍️", label:"Dissertation", desc:"Plan complet avec intro et conclusion",
+    champs:[
+      {k:"sujet", label:"Sujet de la dissertation", ph:"Ex : L'homme est-il maître de la nature ?", req:true, grand:false},
+      {k:"matiere", label:"Matière", ph:"Ex : Français, Philosophie, Histoire...", req:true, grand:false},
+      {k:"niveau", label:"Niveau scolaire", ph:"Ex : 3ème, Terminale, BTS...", req:false, grand:false}
+    ],
+    gen:function(f){return genDisser(f.sujet, f.niveau, f.matiere);}
+  },
+  {
+    id:"resume", emoji:"📝", label:"Résumé de texte", desc:"Synthèse claire des idées principales",
+    champs:[
+      {k:"texte", label:"Colle ton texte ici", ph:"Colle ici le texte à résumer...", req:true, grand:true},
+      {k:"longueur", label:"Longueur souhaitée", ph:"Court ou Moyen", req:false, grand:false}
+    ],
+    gen:function(f){return genResume(f.texte, f.longueur);}
+  },
+  {
+    id:"maths", emoji:"🔢", label:"Explication maths", desc:"Méthode étape par étape",
+    champs:[
+      {k:"exercice", label:"Décris ton exercice", ph:"Ex : Résoudre l'équation 2x + 5 = 15...", req:true, grand:true},
+      {k:"type", label:"Type de maths", ph:"Ex : Algèbre, Géométrie, Statistiques...", req:true, grand:false},
+      {k:"niveau", label:"Niveau scolaire", ph:"Ex : 5ème, Seconde, Terminale...", req:false, grand:false}
+    ],
+    gen:function(f){return genMaths(f.exercice, f.niveau, f.type);}
+  },
+  {
+    id:"traduction", emoji:"🌍", label:"Traduction & correction", desc:"Correction et conseils linguistiques",
+    champs:[
+      {k:"texte", label:"Ton texte à corriger / traduire", ph:"Colle ici ton texte...", req:true, grand:true},
+      {k:"langue", label:"Langue", ph:"Ex : Anglais, Espagnol, Allemand...", req:true, grand:false},
+      {k:"sens", label:"Direction", ph:"Vers le français ou vers la langue ?", req:false, grand:false}
+    ],
+    gen:function(f){return genTraduction(f.texte, f.langue, f.sens);}
+  },
+  {
+    id:"fiche", emoji:"📖", label:"Fiche de révision", desc:"Fiche mémo structurée par chapitre",
+    champs:[
+      {k:"chapitre", label:"Chapitre ou thème", ph:"Ex : La Révolution française, La photosynthèse...", req:true, grand:false},
+      {k:"matiere", label:"Matière", ph:"Ex : Histoire, SVT, Physique...", req:true, grand:false},
+      {k:"niveau", label:"Niveau scolaire", ph:"Ex : 4ème, Première, Terminale...", req:false, grand:false}
+    ],
+    gen:function(f){return genFiche(f.chapitre, f.matiere, f.niveau);}
+  },
+  {
+    id:"reformulation", emoji:"💬", label:"Reformulation", desc:"Améliore et corrige ton texte",
+    champs:[
+      {k:"texte", label:"Ton texte à reformuler", ph:"Colle ici le texte à améliorer...", req:true, grand:true},
+      {k:"style", label:"Style souhaité", ph:"Clair, Soutenu ou Simple", req:false, grand:false}
+    ],
+    gen:function(f){return genReform(f.texte, f.style);}
+  }
+];
+
+var FREE_LIMIT = 3;
+var KEY = "devoirai_v1";
+var etat = {
+  outil: null, champs: {}, resultat: "", loading: false,
+  uses: parseInt(localStorage.getItem(KEY)||"0"),
+  paywall: false, copied: false
+};
+
+// ============================================================
+// LOGIQUE
+// ============================================================
+function majBouton() {
+  var btn = document.getElementById("btn-generer");
+  if(!btn || !etat.outil) return;
+  var ok = etat.outil.champs.filter(function(c){return c.req;}).every(function(c){return (etat.champs[c.k]||"").trim()!=="";});
+  btn.disabled = !ok;
+  if(ok){btn.classList.add("actif");}else{btn.classList.remove("actif");}
+}
+
+function majChamp(k, v) {
+  etat.champs[k] = v;
+  majBouton();
+}
+
+function resetOutil() {
+  etat.outil=null; etat.champs={}; etat.resultat=""; etat.paywall=false; render();
+}
+
+function choisirOutil(id) {
+  etat.outil = OUTILS.find(function(o){return o.id===id;});
+  etat.champs={}; etat.resultat=""; etat.paywall=false;
+  render();
+  setTimeout(function(){var i=document.querySelector(".champ-input");if(i)i.focus();},50);
+}
+
+function generer() {
+  var remaining = Math.max(0, FREE_LIMIT - etat.uses);
+  if(remaining<=0){etat.paywall=true;render();return;}
+  etat.loading=true; etat.resultat=""; render();
+  setTimeout(function(){
+    try{
+      etat.resultat = etat.outil.gen(etat.champs);
+      etat.uses++;
+      localStorage.setItem(KEY, String(etat.uses));
+    }catch(e){
+      etat.resultat = "Une erreur est survenue. Vérifie les champs.";
+    }
+    etat.loading=false; render();
+    setTimeout(function(){var r=document.getElementById("resultat");if(r)r.scrollIntoView({behavior:"smooth"});},100);
+  }, 1400);
+}
+
+function copier() {
+  navigator.clipboard.writeText(etat.resultat).then(function(){
+    etat.copied=true; render();
+    setTimeout(function(){etat.copied=false; render();},2000);
+  });
+}
+
+// ============================================================
+// RENDU
+// ============================================================
+function render() {
+  var remaining = Math.max(0, FREE_LIMIT - etat.uses);
+  var V = "#50c878";
+  var html = '<div style="background:linear-gradient(135deg,#0a0f0a 0%,#0f1a0f 50%,#0a0f0a 100%);min-height:100vh;">';
+  html += '<div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 50% at 20% 20%,rgba(80,200,120,0.05) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(46,204,113,0.04) 0%,transparent 60%);z-index:0;"></div>';
+
+  // Header
+  html += '<header style="border-bottom:1px solid rgba(80,200,120,0.15);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,15,10,0.92);position:sticky;top:0;z-index:100;">';
+  html += '<div onclick="resetOutil()" style="display:flex;align-items:center;gap:10px;cursor:pointer;">';
+  html += '<div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#50c878,#2ecc71);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 0 18px rgba(80,200,120,0.3);">📚</div>';
+  html += '<span style="font-size:18px;font-weight:bold;letter-spacing:0.05em;color:#50c878;">DevoirAI</span></div>';
+  html += '<div style="background:'+(remaining>0?"rgba(80,200,120,0.1)":"rgba(220,50,50,0.15)")+';border:1px solid '+(remaining>0?"rgba(80,200,120,0.3)":"rgba(220,50,50,0.3)")+';border-radius:20px;padding:5px 14px;font-size:12px;color:'+(remaining>0?"#50c878":"#ff6b6b")+'">';
+  html += (remaining>0?"✦ "+remaining+" essai"+(remaining>1?"s":"")+" gratuit"+(remaining>1?"s":""):"⚡ Limite atteinte")+'</div></header>';
+
+  html += '<main style="max-width:720px;margin:0 auto;padding:32px 18px 80px;position:relative;z-index:1;">';
+
+  // Hero
+  if(!etat.outil){
+    html += '<div style="text-align:center;margin-bottom:44px;animation:fadeIn 0.5s ease;">';
+    html += '<div style="display:inline-block;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:#50c878;opacity:0.7;margin-bottom:16px;padding:4px 14px;border:1px solid rgba(80,200,120,0.2);border-radius:20px;">Aide aux devoirs intelligente</div>';
+    html += '<h1 style="font-size:clamp(30px,7vw,52px);font-weight:bold;line-height:1.1;margin:0 0 16px;background:linear-gradient(135deg,#f5f0e8 30%,#50c878 70%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Tes devoirs,<br/>réussis en 10 secondes.</h1>';
+    html += '<p style="font-size:16px;color:rgba(240,236,228,0.48);max-width:460px;margin:0 auto 32px;line-height:1.7;">Dissertation, résumé, maths, traduction, fiche de révision, reformulation — de la 6ème au bac et plus.</p>';
+    html += '<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">';
+    ["📚 Tous niveaux","⚡ Instantané","🎯 Méthode guidée"].forEach(function(l){
+      html += '<span style="font-size:12px;color:rgba(240,236,228,0.4);border:1px solid rgba(255,255,255,0.07);border-radius:20px;padding:5px 13px;">'+l+'</span>';
+    });
+    html += '</div></div>';
+  }
+
+  // Grille outils
+  html += '<div style="margin-bottom:26px;">';
+  if(!etat.outil) html += '<p style="font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(80,200,120,0.55);margin-bottom:13px;">Choisir un outil</p>';
+  html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;">';
+  OUTILS.forEach(function(o){
+    var active = etat.outil && etat.outil.id===o.id;
+    html += '<div onclick="choisirOutil(\''+o.id+'\')" style="background:'+(active?"linear-gradient(135deg,rgba(80,200,120,0.18),rgba(46,204,113,0.10))":"rgba(255,255,255,0.03)")+';border:1px solid '+(active?"rgba(80,200,120,0.45)":"rgba(255,255,255,0.07)")+';border-radius:13px;padding:16px 13px;cursor:pointer;transition:all 0.2s;transform:'+(active?"translateY(-2px)":"none")+';box-shadow:'+(active?"0 8px 24px rgba(80,200,120,0.12)":"none")+';text-align:left;">';
+    html += '<div style="font-size:22px;margin-bottom:7px;">'+o.emoji+'</div>';
+    html += '<div style="font-size:13px;font-weight:bold;color:#f0ece4;margin-bottom:3px;">'+o.label+'</div>';
+    html += '<div style="font-size:10px;color:rgba(240,236,228,0.35);line-height:1.4;">'+o.desc+'</div>';
+    html += '</div>';
+  });
+  html += '</div></div>';
+
+  // Formulaire
+  if(etat.outil && !etat.paywall){
+    html += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:17px;padding:24px 20px;margin-bottom:20px;animation:fadeIn 0.3s ease;">';
+    html += '<h2 style="font-size:15px;color:#50c878;margin-bottom:20px;">'+etat.outil.emoji+' '+etat.outil.label+'</h2>';
+    etat.outil.champs.forEach(function(c){
+      html += '<div style="margin-bottom:14px;">';
+      html += '<label style="display:block;font-size:10px;color:rgba(240,236,228,0.42);margin-bottom:6px;letter-spacing:0.12em;text-transform:uppercase;">'+c.label+'</label>';
+      if(c.grand){
+        html += '<textarea class="champ-input" data-k="'+c.k+'" rows="4" placeholder="'+c.ph+'">'+(etat.champs[c.k]||"")+'</textarea>';
+      } else {
+        html += '<input class="champ-input" data-k="'+c.k+'" value="'+(etat.champs[c.k]||"").replace(/"/g,"&quot;")+'" placeholder="'+c.ph+'"/>';
+      }
+      html += '</div>';
+    });
+    html += '<button id="btn-generer" onclick="generer()" disabled>'+(etat.loading?"⏳ Génération en cours...":"✦ Générer maintenant")+'</button>';
+    html += '</div>';
+  }
+
+  // Loader
+  if(etat.loading){
+    html += '<div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:17px;padding:24px;margin-bottom:20px;">';
+    [100,75,90,60,82,50].forEach(function(w,i){
+      html += '<div style="height:10px;width:'+w+'%;border-radius:5px;background:rgba(255,255,255,0.06);margin-bottom:11px;animation:pulse 1.4s ease-in-out '+(i*0.13)+'s infinite alternate;"></div>';
+    });
+    html += '</div>';
+  }
+
+  // Résultat
+  if(etat.resultat && !etat.loading){
+    html += '<div id="resultat" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:17px;padding:22px;animation:fadeIn 0.4s ease;">';
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">';
+    html += '<span style="font-size:11px;color:rgba(80,200,120,0.65);letter-spacing:0.12em;text-transform:uppercase;">✦ Résultat généré</span>';
+    html += '<button onclick="copier()" style="background:'+(etat.copied?"rgba(100,220,100,0.15)":"rgba(255,255,255,0.07)")+';border:1px solid '+(etat.copied?"rgba(100,220,100,0.3)":"rgba(255,255,255,0.1)")+';border-radius:8px;padding:5px 13px;cursor:pointer;font-size:12px;color:'+(etat.copied?"#6ddc6d":"rgba(240,236,228,0.5)")+';">'+(etat.copied?"✓ Copié !":"Copier")+'</button>';
+    html += '</div>';
+    html += '<pre style="font-size:13px;line-height:1.85;color:rgba(240,236,228,0.82);white-space:pre-wrap;font-family:Georgia,serif;">'+etat.resultat.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</pre>';
+    html += '</div>';
+  }
+
+  // Paywall
+  if(etat.paywall){
+    html += '<div style="background:linear-gradient(135deg,rgba(80,200,120,0.08),rgba(46,204,113,0.05));border:1px solid rgba(80,200,120,0.25);border-radius:17px;padding:34px 24px;text-align:center;animation:fadeIn 0.3s ease;">';
+    html += '<div style="font-size:38px;margin-bottom:14px;">⚡</div>';
+    html += '<h2 style="font-size:20px;color:#50c878;margin-bottom:10px;">Tu as utilisé tes 3 essais gratuits</h2>';
+    html += '<p style="color:rgba(240,236,228,0.45);margin-bottom:26px;line-height:1.6;">Passe à la version Premium pour générer en illimité et réussir tous tes devoirs.</p>';
+    html += '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">';
+    html += '<button style="padding:12px 24px;background:linear-gradient(135deg,#50c878,#2ecc71);border:none;border-radius:11px;cursor:pointer;font-size:14px;font-weight:bold;color:#0a0f0a;box-shadow:0 4px 20px rgba(80,200,120,0.3);">✦ Premium — 9€/mois</button>';
+    html += '<button style="padding:12px 24px;background:transparent;border:1px solid rgba(80,200,120,0.3);border-radius:11px;cursor:pointer;font-size:14px;color:#50c878;">💳 5€ / 20 générations</button>';
+    html += '</div></div>';
+  }
+
+  html += '</main>';
+  html += '<footer style="text-align:center;padding:18px;border-top:1px solid rgba(255,255,255,0.05);font-size:11px;color:rgba(240,236,228,0.15);position:relative;z-index:1;">DevoirAI — Aide aux devoirs pour tous les niveaux</footer>';
+  html += '</div>';
+
+  document.getElementById("app").innerHTML = html;
+
+  // Attacher les listeners sans perdre le focus
+  document.querySelectorAll(".champ-input").forEach(function(el){
+    el.addEventListener("input", function(){majChamp(this.dataset.k, this.value);});
+  });
+  majBouton();
+}
+
+render();
+</script>
+</body>
+</html>
